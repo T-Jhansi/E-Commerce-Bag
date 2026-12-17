@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { apiEnabled, apiFetch, getAdminToken, setAdminToken } from "@/lib/api";
 
 const SESSION_KEY = "bagco_admin_session";
 const DEMO_USERNAME = "admin";
@@ -13,11 +14,25 @@ export function AdminGate({ children }: { children: React.ReactNode }) {
   const [error, setError] = useState(false);
 
   useEffect(() => {
-    setAuthed(window.sessionStorage.getItem(SESSION_KEY) === "1");
+    setAuthed(apiEnabled ? !!getAdminToken() : window.sessionStorage.getItem(SESSION_KEY) === "1");
   }, []);
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (apiEnabled) {
+      try {
+        const { token } = await apiFetch<{ token: string }>("/api/admin/login", {
+          method: "POST",
+          body: { username, password },
+        });
+        setAdminToken(token);
+        setAuthed(true);
+        setError(false);
+      } catch {
+        setError(true);
+      }
+      return;
+    }
     if (username === DEMO_USERNAME && password === DEMO_PASSWORD) {
       window.sessionStorage.setItem(SESSION_KEY, "1");
       setAuthed(true);
@@ -40,10 +55,14 @@ export function AdminGate({ children }: { children: React.ReactNode }) {
         <h1 className="mt-2 font-display text-2xl font-semibold">Admin sign-in</h1>
         <p className="mt-2 text-sm text-[var(--muted)]">
           This is a separate login from the customer account — staff credentials
-          only. Demo login:{" "}
-          <code className="rounded bg-[var(--card)] px-1.5 py-0.5">
-            {DEMO_USERNAME} / {DEMO_PASSWORD}
-          </code>
+          only.{!apiEnabled && (
+            <>
+              {" "}Demo login:{" "}
+              <code className="rounded bg-[var(--card)] px-1.5 py-0.5">
+                {DEMO_USERNAME} / {DEMO_PASSWORD}
+              </code>
+            </>
+          )}
         </p>
         <form onSubmit={handleSubmit} className="mt-6 space-y-3">
           <input
@@ -87,5 +106,6 @@ export function AdminGate({ children }: { children: React.ReactNode }) {
 
 export function adminSignOut() {
   window.sessionStorage.removeItem(SESSION_KEY);
+  setAdminToken(null);
   window.location.href = "/admin";
 }

@@ -9,7 +9,8 @@ import { useCart } from "@/hooks/use-cart";
 import { useAccount } from "@/hooks/use-account";
 import { formatINR } from "@/lib/format";
 import { clearCart } from "@/lib/cart-store";
-import { placeOrder } from "@/lib/order-store";
+import { placeOrder, placeOrderViaApi } from "@/lib/order-store";
+import { apiEnabled } from "@/lib/api";
 import { Order } from "@/lib/types";
 import { payWithRazorpay, verifyRazorpayPayment } from "@/lib/use-razorpay";
 
@@ -111,7 +112,7 @@ export default function CheckoutPage() {
       }
     }
 
-    const order = placeOrder({
+    const orderInput = {
       lines: orderLines,
       customerName: form.customerName.trim(),
       phone: form.phone.trim(),
@@ -121,7 +122,15 @@ export default function CheckoutPage() {
       pincode: form.pincode.trim(),
       paymentMethod: form.paymentMethod,
       razorpayPaymentId,
-    });
+    };
+    let order: Order;
+    try {
+      order = apiEnabled ? await placeOrderViaApi(orderInput) : placeOrder(orderInput);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not place your order. Please try again.");
+      setPlacing(false);
+      return;
+    }
     clearCart();
     router.push(`/orders/${order.id}`);
   }

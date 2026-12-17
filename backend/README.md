@@ -27,3 +27,11 @@ For Postgres, set `DATABASE_URL` and `pip install "psycopg[binary]"`.
 
 Order totals, shipping and stock are computed server-side. Razorpay payment
 verification still lives in the Next.js routes for now.
+
+## Connecting the frontend
+Set `NEXT_PUBLIC_API_URL` (e.g. `http://localhost:8000`) in the frontend's `.env.local`
+and restart `npm run dev`. Unset = the old localStorage-only demo. Products, orders and
+admin login use the API; other sections (tickets, warranty, dealers, Clock Room) still
+use localStorage until they are connected. Add the frontend's origin to `CORS_ORIGINS`.
+To go live, deploy the API (needs `SECRET_KEY`, `ADMIN_PASSWORD`, `DATABASE_URL`,
+`CORS_ORIGINS=https://<your-site>`), then set `NEXT_PUBLIC_API_URL` on the host.

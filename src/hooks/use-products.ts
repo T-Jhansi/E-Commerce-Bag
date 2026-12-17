@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Product } from "@/lib/types";
-import { getAllProducts, getProductBySlug, subscribeProducts } from "@/lib/product-store";
+import { getAllProducts, getProductBySlug, subscribeProducts, syncProductsFromApi } from "@/lib/product-store";
 
 export function useProducts() {
   const [products, setProducts] = useState<Product[]>([]);
@@ -15,6 +15,7 @@ export function useProducts() {
 
   useEffect(() => {
     refresh();
+    syncProductsFromApi();
     return subscribeProducts(refresh);
   }, [refresh]);
 
@@ -37,6 +38,7 @@ export function useProduct(slug: string | undefined) {
 
   useEffect(() => {
     refresh();
+    syncProductsFromApi();
     return subscribeProducts(refresh);
   }, [refresh]);
 

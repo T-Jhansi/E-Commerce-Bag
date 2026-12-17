@@ -16,7 +16,7 @@ def setup_module():
 def test_flow():
     with TestClient(app) as c:
         products = c.get("/api/products").json()
-        assert len(products) == 14
+        assert len(products) == 163
         p = products[0]
 
         order = c.post("/api/orders", json={

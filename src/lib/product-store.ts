@@ -5,6 +5,7 @@ import { SEED_PRODUCTS } from "./mock-products";
 import { readJSON, writeJSON, subscribeEvent, isBrowser } from "./persist";
 
 import { CATALOG_PRODUCTS } from "./catalog";
+import { apiEnabled, apiFetch } from "./api";
 
 const STORAGE_KEY = "bagco_products_v4";
 const PREVIOUS_KEY = "bagco_products_v3";
@@ -32,6 +33,32 @@ function readAll(): Product[] {
 
 function writeAll(products: Product[]) {
   writeJSON(STORAGE_KEY, products, EVENT_NAME);
+}
+
+// With a backend configured, pull the server's catalogue into the local cache.
+let productsSynced: Promise<void> | null = null;
+export function syncProductsFromApi(force = false): Promise<void> {
+  if (!apiEnabled) return Promise.resolve();
+  if (!productsSynced || force) {
+    productsSynced = apiFetch<Product[]>("/api/products")
+      .then((list) => {
+        if (list.length) writeAll(list);
+      })
+      .catch((err) => {
+        console.error("Could not load products from API:", err);
+        productsSynced = null;
+      });
+  }
+  return productsSynced;
+}
+
+// Write-through: the local change is already visible; once the server answers,
+// re-sync so ids and any rejected change (e.g. not logged in) are reconciled.
+function pushProduct(path: string, method: string, body?: unknown) {
+  if (!apiEnabled) return;
+  apiFetch(path, { method, body, admin: true })
+    .catch((err) => console.error(`API ${method} ${path} failed:`, err))
+    .finally(() => syncProductsFromApi(true));
 }
 
 export function subscribeProducts(callback: () => void) {
@@ -81,6 +108,7 @@ export function createProduct(input: NewProductInput): Product {
     updatedAt: now,
   };
   writeAll([product, ...all]);
+  pushProduct("/api/products", "POST", product);
   return product;
 }
 
@@ -96,12 +124,14 @@ export function updateProduct(
   const next = [...all];
   next[idx] = updated;
   writeAll(next);
+  pushProduct(`/api/products/${id}`, "PATCH", patch);
   return updated;
 }
 
 export function deleteProduct(id: string) {
   const all = readAll();
   writeAll(all.filter((p) => p.id !== id));
+  pushProduct(`/api/products/${id}`, "DELETE");
 }
 
 export function adjustStock(id: string, delta: number) {
