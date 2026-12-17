@@ -2,13 +2,32 @@
 
 import { NewProductInput, Product } from "./types";
 import { SEED_PRODUCTS } from "./mock-products";
-import { readJSON, writeJSON, subscribeEvent } from "./persist";
+import { readJSON, writeJSON, subscribeEvent, isBrowser } from "./persist";
 
-const STORAGE_KEY = "bagco_products_v3";
+import { CATALOG_PRODUCTS } from "./catalog";
+
+const STORAGE_KEY = "bagco_products_v4";
+const PREVIOUS_KEY = "bagco_products_v3";
 const EVENT_NAME = "bagco_products_change";
 
+// Brochure products first; the earlier demo products stay but are no longer featured.
+const SEED: Product[] = [...CATALOG_PRODUCTS, ...SEED_PRODUCTS.map((p) => ({ ...p, featured: false }))];
+
+// A browser that already holds v3 data keeps its admin edits and just gains the catalogue.
+function initialProducts(): Product[] {
+  if (!isBrowser()) return SEED;
+  try {
+    const previous = window.localStorage.getItem(PREVIOUS_KEY);
+    if (!previous) return SEED;
+    const kept = (JSON.parse(previous) as Product[]).map((p) => ({ ...p, featured: false }));
+    return [...CATALOG_PRODUCTS, ...kept];
+  } catch {
+    return SEED;
+  }
+}
+
 function readAll(): Product[] {
-  return readJSON(STORAGE_KEY, SEED_PRODUCTS);
+  return readJSON(STORAGE_KEY, initialProducts());
 }
 
 function writeAll(products: Product[]) {

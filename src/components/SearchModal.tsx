@@ -7,6 +7,7 @@ import { useSiteUI } from "@/components/SiteUIProvider";
 import { useProducts } from "@/hooks/use-products";
 import { ProductImage } from "@/components/ProductImage";
 import { formatINR } from "@/lib/format";
+import { collapseRanges } from "@/lib/ranges";
 
 export function SearchModal() {
   const { searchOpen, setSearchOpen } = useSiteUI();
@@ -32,7 +33,7 @@ export function SearchModal() {
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return [];
-    return products.filter((p) => p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q)).slice(0, 6);
+    return collapseRanges(products).filter((p) => p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q)).slice(0, 6);
   }, [products, query]);
 
   if (!searchOpen) return null;
@@ -78,10 +79,12 @@ export function SearchModal() {
                       <ProductImage product={p} />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-semibold text-slate-900">{p.name}</p>
+                      <p className="truncate text-sm font-semibold text-slate-900">{p.group ?? p.name}</p>
                       <p className="text-xs text-slate-500">{p.category}</p>
                     </div>
-                    <span className="shrink-0 text-sm font-bold tabular-nums text-slate-900">{formatINR(p.price)}</span>
+                    <span className="shrink-0 text-sm font-bold tabular-nums text-slate-900">
+                      {p.price <= 0 ? "On request" : `${p.group ? "From " : ""}${formatINR(p.price)}`}
+                    </span>
                   </Link>
                 </li>
               ))}

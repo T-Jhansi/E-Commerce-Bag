@@ -23,6 +23,15 @@ const config: Config = {
           dark: "var(--leather-dark)",
         },
       },
+      keyframes: {
+        marquee: {
+          "0%": { transform: "translateX(0)" },
+          "100%": { transform: "translateX(-50%)" },
+        },
+      },
+      animation: {
+        marquee: "marquee 40s linear infinite",
+      },
       fontFamily: {
         display: ["var(--font-display)"],
         sans: ["var(--font-sans)"],

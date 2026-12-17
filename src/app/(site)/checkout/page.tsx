@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { PincodeResult } from "@/components/PincodeChecker";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Loader2, ShieldCheck } from "lucide-react";
@@ -191,6 +192,8 @@ export default function CheckoutPage() {
             </Field>
           </div>
 
+          <PincodeResult pincode={form.pincode} />
+
           <Field label="Payment method">
             <select
               className="input"
@@ -238,7 +241,9 @@ export default function CheckoutPage() {
               <span className="tabular-nums">{formatINR(subtotal)}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-[var(--muted)]">Shipping</span>
+              <span className="text-[var(--muted)]">
+                Shipping
+              </span>
               <span className="tabular-nums">{shipping === 0 ? "Free" : formatINR(shipping)}</span>
             </div>
             <div className="flex justify-between pt-1 text-base font-medium">

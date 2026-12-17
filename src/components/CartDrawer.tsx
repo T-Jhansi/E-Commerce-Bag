@@ -87,7 +87,7 @@ export function CartDrawer() {
             lines.map((line) => (
               <div key={line.productId} className="flex items-center gap-4 rounded-xl border border-slate-200/80 bg-slate-50 p-3">
                 <Link href={`/shop/${line.slug}`} onClick={close} className="relative h-20 w-20 shrink-0 overflow-hidden rounded-lg border border-slate-200 bg-white">
-                  <Image src={line.image} alt={line.name} fill className="object-cover" />
+                  {line.image && <Image src={line.image} alt={line.name} fill className="object-cover" />}
                 </Link>
                 <div className="min-w-0 flex-1">
                   <h4 className="truncate text-xs font-bold text-slate-900">{line.name}</h4>

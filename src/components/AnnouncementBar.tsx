@@ -1,53 +1,29 @@
-"use client";
-
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { ShieldCheck, Truck, Sparkles, ChevronRight } from "lucide-react";
 
 const MESSAGES = [
-  { text: "PACK SMART. TRAVEL FURTHER — Explore the North Pole collection", icon: Sparkles, href: "/shop", action: "Shop now" },
-  { text: "Free shipping on orders above ₹2,500", icon: Truck, href: "/shop", action: "Details" },
-  { text: "Register your purchase for manufacturer warranty", icon: ShieldCheck, href: "/warranty", action: "Register" },
+  { text: "Home delivery in Kochi city within 30 minutes in working hours", tag: "Kochi" },
+  { text: "Pack smart. Travel further", tag: "New season" },
+  { text: "Free shipping on orders above ₹2,500", tag: "All India" },
+  { text: "Register your purchase for manufacturer warranty", tag: "Protected" },
+  { text: "Clock Room safekeeping at every flagship store", tag: "In store" },
 ];
 
+/** Full-width scrolling ticker that sits above the header. */
 export function AnnouncementBar() {
-  const [index, setIndex] = useState(0);
-
-  useEffect(() => {
-    const timer = setInterval(() => setIndex((i) => (i + 1) % MESSAGES.length), 4500);
-    return () => clearInterval(timer);
-  }, []);
-
-  const current = MESSAGES[index];
-  const Icon = current.icon;
+  // The track holds two copies so the -50% translate loops seamlessly.
+  const items = [...MESSAGES, ...MESSAGES, ...MESSAGES, ...MESSAGES];
 
   return (
-    <div className="border-b border-slate-800 bg-slate-950 px-4 py-2 text-xs text-slate-200">
-      <div className="mx-auto flex max-w-7xl items-center justify-between">
-        <div className="hidden items-center gap-4 text-[11px] text-slate-400 md:flex">
-          <span>Official Brand Store</span>
-          <span>·</span>
-          <span>Guaranteed Authentic</span>
-        </div>
-        <div className="flex flex-1 items-center justify-center gap-2 overflow-hidden text-center">
-          <Icon className="h-3.5 w-3.5 shrink-0 text-amber-400" />
-          <span className="max-w-[260px] truncate font-medium tracking-wide text-white sm:max-w-md md:max-w-none">
-            {current.text}
+    <Link href="/shop" className="block overflow-hidden bg-black py-2.5 text-white" aria-label="Shop the collection">
+      <div className="flex w-max animate-marquee hover:[animation-play-state:paused]">
+        {items.map((m, i) => (
+          <span key={i} className="flex shrink-0 items-center gap-3 px-6 text-[11px] font-semibold uppercase tracking-[0.18em]">
+            <span>{m.text}</span>
+            <span className="rounded-full bg-white px-2 py-0.5 text-[9px] font-bold tracking-[0.14em] text-black">{m.tag}</span>
+            <span className="text-white/40">✦</span>
           </span>
-          <Link
-            href={current.href}
-            className="ml-1 inline-flex shrink-0 items-center text-[11px] font-semibold text-amber-400 underline underline-offset-2 hover:text-amber-300"
-          >
-            {current.action}
-            <ChevronRight className="ml-0.5 h-3 w-3" />
-          </Link>
-        </div>
-        <div className="hidden items-center gap-3 text-[11px] text-slate-300 lg:flex">
-          <Link href="/orders" className="hover:text-amber-400">
-            Track order
-          </Link>
-        </div>
+        ))}
       </div>
-    </div>
+    </Link>
   );
 }

@@ -10,6 +10,9 @@ import { ProductCard } from "@/components/ProductCard";
 import { formatINR } from "@/lib/format";
 import { addToCart } from "@/lib/cart-store";
 import { CATEGORY_META } from "@/lib/categories";
+import { collapseRanges } from "@/lib/ranges";
+import Image from "next/image";
+import { PincodeChecker } from "@/components/PincodeChecker";
 
 export default function ProductDetailPage() {
   const params = useParams<{ slug: string }>();
@@ -18,10 +21,14 @@ export default function ProductDetailPage() {
   const { products } = useProducts();
   const [quantity, setQuantity] = useState(1);
   const [added, setAdded] = useState(false);
+  const [shot, setShot] = useState(0);
 
   const related = useMemo(() => {
     if (!product) return [];
-    return products.filter((p) => p.category === product.category && p.id !== product.id).slice(0, 4);
+    const others = products.filter((p) => p.category === product.category && (product.group ? p.group !== product.group : p.id !== product.id));
+    // same style first
+    others.sort((a, b) => Number(b.subcategory === product.subcategory) - Number(a.subcategory === product.subcategory));
+    return collapseRanges(others).slice(0, 4);
   }, [products, product]);
 
   if (ready && !product) {
@@ -39,6 +46,9 @@ export default function ProductDetailPage() {
 
   const outOfStock = product.stock <= 0;
   const categoryMeta = CATEGORY_META[product.category];
+  const onRequest = product.price <= 0;
+  const sizes = product.group ? products.filter((p) => p.group === product.group).sort((a, b) => a.price - b.price) : [];
+  const shots = product.images && product.images[0] === product.image ? product.images : [];
   const discountPercent = product.compareAtPrice
     ? Math.round((1 - product.price / product.compareAtPrice) * 100)
     : 0;
@@ -75,13 +85,30 @@ export default function ProductDetailPage() {
       </nav>
 
       <div className="grid gap-10 lg:grid-cols-2">
-        <div className="relative aspect-square overflow-hidden rounded-2xl border border-slate-200 bg-slate-100">
-          <ProductImage product={product} priority sizes="(min-width: 1024px) 50vw, 100vw" />
+        <div>
+        <div className="relative aspect-square overflow-hidden rounded-2xl border border-slate-200 bg-white">
+          <ProductImage product={shots.length ? { ...product, image: shots[shot] ?? shots[0] } : product} priority sizes="(min-width: 1024px) 50vw, 100vw" />
           {discountPercent > 0 && (
             <span className="absolute left-4 top-4 rounded bg-amber-400 px-2.5 py-1 text-xs font-extrabold uppercase tracking-wider text-slate-950 shadow-xs">
               {discountPercent}% off
             </span>
           )}
+        </div>
+        {shots.length > 1 && (
+          <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto">
+            {shots.map((src, i) => (
+              <button
+                key={src}
+                type="button"
+                onClick={() => setShot(i)}
+                className={`relative h-20 w-20 shrink-0 overflow-hidden rounded-lg border bg-white ${i === shot ? "border-black" : "border-slate-200"}`}
+                aria-label={`Show photo ${i + 1}`}
+              >
+                <Image src={src} alt="" fill sizes="80px" className="object-cover" />
+              </button>
+            ))}
+          </div>
+        )}
         </div>
 
         <div>
@@ -91,13 +118,32 @@ export default function ProductDetailPage() {
           <h1 className="mt-1 font-display text-2xl font-extrabold text-slate-950 sm:text-3xl">{product.name}</h1>
 
           <div className="mt-4 flex items-baseline gap-2">
-            <span className="text-2xl font-extrabold tabular-nums text-slate-950">{formatINR(product.price)}</span>
+            <span className="text-2xl font-extrabold tabular-nums text-slate-950">{onRequest ? "Price on request" : formatINR(product.price)}</span>
             {product.compareAtPrice && (
               <span className="tabular-nums text-slate-400 line-through">{formatINR(product.compareAtPrice)}</span>
             )}
           </div>
 
           <p className="mt-4 text-sm leading-relaxed text-slate-600">{product.description}</p>
+
+          {sizes.length > 1 && (
+            <div className="mt-5">
+              <p className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-500">Size</p>
+              <div className="flex flex-wrap gap-2">
+                {sizes.map((p) => (
+                  <Link
+                    key={p.id}
+                    href={`/shop/${p.slug}`}
+                    replace
+                    scroll={false}
+                    className={`rounded-full border px-4 py-2 text-sm font-semibold ${p.id === product.id ? "border-black bg-black text-white" : "border-slate-300 text-black hover:border-black"}`}
+                  >
+                    {p.size}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
 
           <p className="mt-4 text-sm">
             {outOfStock ? (
@@ -109,7 +155,7 @@ export default function ProductDetailPage() {
             )}
           </p>
 
-          {!outOfStock && (
+          {!outOfStock && !onRequest && (
             <div className="mt-6 flex items-center gap-3">
               <div className="flex items-center rounded-lg border border-slate-300">
                 <button
@@ -133,6 +179,11 @@ export default function ProductDetailPage() {
             </div>
           )}
 
+          {onRequest ? (
+            <Link href="/dealers" className="mt-6 inline-block rounded-full bg-black px-6 py-3 text-sm font-bold uppercase tracking-wide text-white">
+              Find a dealer
+            </Link>
+          ) : (
           <div className="mt-5 flex flex-wrap gap-3">
             <button
               type="button"
@@ -151,6 +202,9 @@ export default function ProductDetailPage() {
               Buy now
             </button>
           </div>
+          )}
+
+          {!onRequest && !outOfStock && <PincodeChecker />}
 
           <div className="mt-8 grid grid-cols-1 gap-3 border-y border-slate-100 py-5 sm:grid-cols-3">
             <TrustItem icon={ShieldCheck} text="Registered warranty" href="/warranty" />
@@ -163,6 +217,7 @@ export default function ProductDetailPage() {
             <dl className="grid grid-cols-2 gap-x-6 gap-y-3 text-sm">
               <Spec label="Category" value={product.category} />
               <Spec label="Colorway" value={product.colorway} />
+              {product.specs?.map(([label, value]) => <Spec key={label} label={label} value={value} />)}
               <Spec label="Product ID" value={product.id} />
               <Spec label="Availability" value={outOfStock ? "Out of stock" : `${product.stock} in stock`} />
             </dl>
