@@ -2,7 +2,8 @@
 
 import { Order, OrderLine, OrderStatus } from "./types";
 import { readJSON, writeJSON, subscribeEvent } from "./persist";
-import { adjustStock } from "./product-store";
+import { adjustStock, syncProductsFromApi } from "./product-store";
+import { apiEnabled, apiFetch } from "./api";
 
 const STORAGE_KEY = "bagco_orders_v1";
 const EVENT_NAME = "bagco_orders_change";
@@ -13,6 +14,55 @@ function readAll(): Order[] {
 
 function writeAll(orders: Order[]) {
   writeJSON(STORAGE_KEY, orders, EVENT_NAME);
+}
+
+function upsertOrders(incoming: Order[], replaceAll = false) {
+  const merged = replaceAll ? [] : readAll().filter((o) => !incoming.some((i) => i.id === o.id));
+  writeAll([...incoming, ...merged]);
+}
+
+// Admin: load every order from the server (needs the admin token).
+export async function syncAllOrdersFromApi() {
+  if (!apiEnabled) return;
+  try {
+    upsertOrders(await apiFetch<Order[]>("/api/orders", { admin: true }), true);
+  } catch (err) {
+    console.error("Could not load orders from API:", err);
+  }
+}
+
+// Customer: load one order (order tracking by id).
+export async function syncOrderFromApi(id: string) {
+  if (!apiEnabled) return;
+  try {
+    upsertOrders([await apiFetch<Order>(`/api/orders/${encodeURIComponent(id)}`)]);
+  } catch {
+    /* not found on the server; keep whatever is cached */
+  }
+}
+
+// Customer: load their orders by phone number.
+export async function syncOrdersByPhoneFromApi(phone: string) {
+  if (!apiEnabled) return;
+  try {
+    upsertOrders(await apiFetch<Order[]>(`/api/orders/lookup?q=${encodeURIComponent(phone)}`));
+  } catch (err) {
+    console.error("Could not look up orders:", err);
+  }
+}
+
+// Place an order on the server. Prices, shipping and stock are decided there.
+export async function placeOrderViaApi(input: PlaceOrderInput): Promise<Order> {
+  const order = await apiFetch<Order>("/api/orders", {
+    method: "POST",
+    body: {
+      ...input,
+      lines: input.lines.map((l) => ({ productId: l.productId, quantity: l.quantity })),
+    },
+  });
+  upsertOrders([order]);
+  syncProductsFromApi(true);
+  return order;
 }
 
 export function subscribeOrders(callback: () => void) {
@@ -114,5 +164,14 @@ export function updateOrderStatus(
   const next = [...all];
   next[idx] = order;
   writeAll(next);
+  if (apiEnabled) {
+    apiFetch(`/api/orders/${encodeURIComponent(id)}/status`, {
+      method: "PATCH",
+      body: { status, note: note?.trim() || undefined },
+      admin: true,
+    })
+      .catch((err) => console.error("API order status update failed:", err))
+      .finally(() => syncAllOrdersFromApi());
+  }
   return order;
 }

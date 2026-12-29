@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Order } from "@/lib/types";
-import { getAllOrders, getOrderById, subscribeOrders } from "@/lib/order-store";
+import { getAllOrders, getOrderById, subscribeOrders, syncAllOrdersFromApi, syncOrderFromApi } from "@/lib/order-store";
 
 export function useOrders() {
   const [orders, setOrders] = useState<Order[]>([]);
@@ -15,6 +15,7 @@ export function useOrders() {
 
   useEffect(() => {
     refresh();
+    syncAllOrdersFromApi();
     return subscribeOrders(refresh);
   }, [refresh]);
 
@@ -37,8 +38,9 @@ export function useOrder(id: string | undefined) {
 
   useEffect(() => {
     refresh();
+    if (id) syncOrderFromApi(id);
     return subscribeOrders(refresh);
-  }, [refresh]);
+  }, [refresh, id]);
 
   return { order, ready, refresh };
 }
