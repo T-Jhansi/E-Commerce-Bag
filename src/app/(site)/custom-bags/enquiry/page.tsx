@@ -33,26 +33,36 @@ export default function EnquiryPage() {
   const [selected, setSelected] = useState<string[]>(["Custom Colours", "Logo & Branding"]);
   const [files, setFiles] = useState<File[]>([]);
   const [doneId, setDoneId] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const toggle = (c: string) => setSelected((s) => (s.includes(c) ? s.filter((x) => x !== c) : [...s, c]));
 
-  function onSubmit(e: FormEvent<HTMLFormElement>) {
+  async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const f = new FormData(e.currentTarget);
-    const enquiry = submitOemEnquiry({
-      fullName: String(f.get("fullName")).trim(),
-      company: String(f.get("company")).trim(),
-      email: String(f.get("email")).trim(),
-      phone: String(f.get("phone")).trim(),
-      requirementType: String(f.get("requirementType")),
-      bagType: String(f.get("bagType")),
-      quantity: String(f.get("quantity")),
-      customisations: selected,
-      details: String(f.get("details")).trim(),
-      files: files.map((x) => x.name),
-    });
-    setDoneId(enquiry.id);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    setSubmitting(true);
+    setError(null);
+    try {
+      const f = new FormData(e.currentTarget);
+      const enquiry = await submitOemEnquiry({
+        fullName: String(f.get("fullName")).trim(),
+        company: String(f.get("company")).trim(),
+        email: String(f.get("email")).trim(),
+        phone: String(f.get("phone")).trim(),
+        requirementType: String(f.get("requirementType")),
+        bagType: String(f.get("bagType")),
+        quantity: String(f.get("quantity")),
+        customisations: selected,
+        details: String(f.get("details")).trim(),
+        files: files.map((x) => x.name),
+      });
+      setDoneId(enquiry.id);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch {
+      setError("We couldn't submit your enquiry. Please check your connection and try again.");
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   if (doneId) {
@@ -99,7 +109,7 @@ export default function EnquiryPage() {
             </div>
             <div>
               <label className={label} htmlFor="phone">Contact Number *</label>
-              <input id="phone" name="phone" type="tel" required pattern="[0-9+\s-]{8,15}" className={field} />
+              <input id="phone" name="phone" type="tel" required pattern="[0-9+\-\s]{8,15}" className={field} />
             </div>
           </div>
         </section>
@@ -158,8 +168,14 @@ export default function EnquiryPage() {
           </label>
         </section>
 
-        <button type="submit" className="rounded-full bg-black px-10 py-4 text-xs font-bold uppercase tracking-[0.18em] text-white transition-colors hover:bg-neutral-800">
-          Submit Enquiry
+        {error && <p className="text-sm font-medium text-red-600">{error}</p>}
+
+        <button
+          type="submit"
+          disabled={submitting}
+          className="rounded-full bg-black px-10 py-4 text-xs font-bold uppercase tracking-[0.18em] text-white transition-colors hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {submitting ? "Submitting..." : "Submit Enquiry"}
         </button>
       </form>
     </main>

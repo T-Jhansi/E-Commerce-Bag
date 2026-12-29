@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { Search, ShoppingBag, User, Menu, ChevronDown, Heart } from "lucide-react";
 import { MegaMenu } from "@/components/MegaMenu";
 import { MobileNav } from "@/components/MobileNav";
+import { ServicesMenu } from "@/components/ServicesMenu";
 import { useSiteUI } from "@/components/SiteUIProvider";
 import { useCart } from "@/hooks/use-cart";
 import { useProducts } from "@/hooks/use-products";
@@ -14,12 +15,12 @@ import { CATEGORY_LIST, CATEGORY_META } from "@/lib/categories";
 import { ProductCategory } from "@/lib/types";
 import { shade, useHeroTheme } from "@/lib/hero-theme";
 
+// Keep this list short: About Us + Contact Us + a "Services" dropdown for the
+// rest. Flattening Maintenance & Service/Clock Room/Warranty/Dealers into the
+// main row (as plain links) overflowed the header at common laptop widths
+// (1280-1440px) -- the exact bug fixed once already in 0561fdd.
 const NAV_LINKS = [
   { label: "About Us", href: "/about" },
-  { label: "Maintenance & Service", href: "/service" },
-  { label: "Clock Room", href: "/clock-room" },
-  { label: "Register Warranty", href: "/warranty" },
-  { label: "Find a Dealer", href: "/dealers" },
   { label: "Contact Us", href: "/contact" },
 ];
 
@@ -30,6 +31,7 @@ export function SiteHeader() {
   const { products } = useProducts();
   const [activeCategory, setActiveCategory] = useState<ProductCategory | null>(null);
   const [productsOpen, setProductsOpen] = useState(false);
+  const [servicesOpen, setServicesOpen] = useState(false);
   const hero = useHeroTheme();
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
@@ -39,7 +41,7 @@ export function SiteHeader() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
   // On the home page, at the very top, the header takes the hero's colour.
-  const blend = hero !== null && !scrolled && !productsOpen && activeCategory === null;
+  const blend = hero !== null && !scrolled && !productsOpen && !servicesOpen && activeCategory === null;
 
   const activeMeta = activeCategory ? CATEGORY_META[activeCategory] : null;
   const featuredProduct = activeCategory
@@ -70,7 +72,14 @@ export function SiteHeader() {
           </Link>
 
           <nav className="hidden items-center gap-1 lg:flex xl:gap-2">
-            <div className="relative" onMouseEnter={() => setProductsOpen(true)} onMouseLeave={() => setProductsOpen(false)}>
+            <div
+              className="relative"
+              onMouseEnter={() => {
+                setProductsOpen(true);
+                setServicesOpen(false);
+              }}
+              onMouseLeave={() => setProductsOpen(false)}
+            >
               <Link
                 href="/shop"
                 onClick={() => setProductsOpen(false)}
@@ -117,26 +126,31 @@ export function SiteHeader() {
                 </div>
               )}
             </div>
-            {NAV_LINKS.slice(0, 5).map((l) => (
-              <Link
-                key={l.href}
-                href={l.href}
-                onMouseEnter={() => {
-                  setActiveCategory(null);
-                  setProductsOpen(false);
-                }}
-                className="whitespace-nowrap px-3 py-2 text-[13px] font-semibold tracking-wide text-black underline-offset-4 hover:underline"
+            <div
+              className="relative"
+              onMouseEnter={() => {
+                setServicesOpen(true);
+                setActiveCategory(null);
+                setProductsOpen(false);
+              }}
+              onMouseLeave={() => setServicesOpen(false)}
+            >
+              <button
+                className="flex items-center gap-1 whitespace-nowrap px-3 py-2 text-[13px] font-semibold tracking-wide text-black underline-offset-4 hover:underline"
               >
-                {l.label}
-              </Link>
-            ))}
-            {NAV_LINKS.slice(5).map((l) => (
+                Services
+                <ChevronDown className={`h-3.5 w-3.5 transition-transform duration-150 ${servicesOpen ? "rotate-180" : ""}`} />
+              </button>
+              <ServicesMenu open={servicesOpen} onClose={() => setServicesOpen(false)} />
+            </div>
+            {NAV_LINKS.map((l) => (
               <Link
                 key={l.href}
                 href={l.href}
                 onMouseEnter={() => {
                   setActiveCategory(null);
                   setProductsOpen(false);
+                  setServicesOpen(false);
                 }}
                 className="whitespace-nowrap px-3 py-2 text-[13px] font-semibold tracking-wide text-black underline-offset-4 hover:underline"
               >

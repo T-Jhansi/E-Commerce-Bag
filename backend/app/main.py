@@ -447,3 +447,32 @@ def create_booking(body: BookingIn):
 
 
 _register_admin_crud("bookings", "bookings", BOOKING_STATUSES)
+
+
+# ------------------------------------------------------------- OEM enquiries
+class EnquiryIn(BaseModel):
+    fullName: str
+    company: str
+    email: str
+    phone: str
+    requirementType: str
+    bagType: str
+    quantity: str
+    customisations: list[str] = []
+    details: str = ""
+    files: list[str] = []
+
+
+@app.post("/api/enquiries", status_code=201)
+def create_enquiry(body: EnquiryIn):
+    with db.session() as s:
+        enquiry = {
+            **body.model_dump(),
+            "id": db.next_id(s, "enquiries", "OEM"),
+            "createdAt": now(),
+            "updatedAt": now(),
+        }
+        return db.save_doc(s, "enquiries", enquiry)
+
+
+_register_admin_crud("enquiries", "enquiries", None)

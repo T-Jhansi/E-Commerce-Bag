@@ -156,9 +156,17 @@ export function HeroShowcase() {
               </div>
               <div
                 className="absolute inset-0 lg:hidden"
-                style={{ background: `linear-gradient(to bottom, transparent 88%, ${slide.bg})` }}
+                style={{ background: `linear-gradient(to bottom, transparent 70%, ${slide.bg})` }}
               />
             </div>
+
+            {/* extra scrim behind the copy block on mobile: the photo's own fade (above)
+                only covers its 47%-height box, which isn't enough contrast once the
+                headline sits over the photo -- this guarantees legibility regardless. */}
+            <div
+              className="absolute inset-x-0 bottom-0 h-[62%] lg:hidden"
+              style={{ background: `linear-gradient(to bottom, transparent, ${slide.bg} 38%)` }}
+            />
 
             {/* copy */}
             <div className="relative mx-auto flex h-full max-w-[1440px] items-end px-5 pb-16 sm:px-10 lg:items-center lg:pb-0">
