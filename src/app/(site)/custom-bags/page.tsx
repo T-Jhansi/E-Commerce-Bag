@@ -38,7 +38,7 @@ export default function CustomBagsPage() {
       </div>
 
       <div className="mt-16 grid gap-10 border-t border-neutral-200 pt-10 md:grid-cols-2">
-        <div>
+        <div id="quote">
           <h2 className="text-2xl font-extrabold">Get a quote</h2>
           <p className="mt-3 text-sm leading-7 text-neutral-600">
             Call <a className="font-semibold text-black underline" href="tel:+919995155629">+91 999 515 5629</a> or{" "}

@@ -33,7 +33,7 @@ const config: Config = {
         marquee: "marquee 40s linear infinite",
       },
       fontFamily: {
-        display: ["var(--font-display)"],
+        display: ["var(--font-sans)"],
         sans: ["var(--font-sans)"],
       },
     },
