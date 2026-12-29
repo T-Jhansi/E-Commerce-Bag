@@ -16,9 +16,10 @@ export default function ShippingPage() {
         <section>
           <h2 className="font-display text-lg font-bold text-slate-950">Shipping</h2>
           <ul className="list-disc space-y-1 pl-5">
+            <li><strong>Kochi city: home delivery within 30 minutes during working hours.</strong></li>
             <li>Free shipping on all orders above ₹2,500; a flat ₹99 fee applies below that.</li>
-            <li>Orders are typically dispatched within 1-2 business days of confirmation.</li>
-            <li>Delivery takes 3-7 business days depending on your pin code.</li>
+            <li>Outside Kochi city, orders are typically dispatched within 1-2 business days of confirmation.</li>
+            <li>Outside Kochi city, delivery takes 3-7 business days depending on your pin code.</li>
             <li>You&apos;ll see a live status on your{" "}
               <Link href="/orders" className="text-amber-600 underline">
                 order tracking page
@@ -28,10 +29,10 @@ export default function ShippingPage() {
           </ul>
         </section>
         <section>
-          <h2 className="font-display text-lg font-bold text-slate-950">Returns</h2>
+          <h2 id="returns" className="scroll-mt-32 font-display text-lg font-bold text-slate-950">Returns &amp; Refunds</h2>
           <ul className="list-disc space-y-1 pl-5">
             <li>Unused items in original packaging can be returned within 7 days of delivery.</li>
-            <li>Contact care@northpole.example with your order number to start a return.</li>
+            <li>Contact info@northpoleluggages.com with your order number to start a return.</li>
             <li>Approved returns are picked up free of charge; refunds are issued to the original payment method within 5-7 business days of pickup.</li>
             <li>Personalized or final-sale items (marked as such on the product page) are not eligible for return.</li>
           </ul>

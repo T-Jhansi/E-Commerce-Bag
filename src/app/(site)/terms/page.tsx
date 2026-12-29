@@ -16,7 +16,7 @@ export default function TermsPage() {
         <section>
           <h2 className="font-display text-lg font-bold text-slate-950">1. Acceptance of terms</h2>
           <p>
-            By accessing or placing an order through northpole.example (&ldquo;North Pole,&rdquo; &ldquo;we,&rdquo;
+            By accessing or placing an order through northpoleluggages.com (&ldquo;North Pole,&rdquo; &ldquo;we,&rdquo;
             &ldquo;us&rdquo;), you agree to be bound by these Terms &amp; Conditions. If you do not agree, please do
             not use this site.
           </p>
@@ -71,7 +71,7 @@ export default function TermsPage() {
         </section>
         <section>
           <h2 className="font-display text-lg font-bold text-slate-950">8. Contact</h2>
-          <p>Questions about these terms can be sent to care@northpole.example.</p>
+          <p>Questions about these terms can be sent to info@northpoleluggages.com.</p>
         </section>
       </div>
     </main>

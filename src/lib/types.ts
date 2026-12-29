@@ -77,6 +77,10 @@ export interface Product {
   description: string;
   colorway: string; // used to derive the placeholder art + a real attribute shown on the PDP
   image: string; // path under /public, e.g. /products/backpacks.jpg
+  images?: string[]; // extra colour / angle shots, first one equals `image`
+  group?: string; // sizes of one range share a group name, e.g. "Camber Trolley"
+  size?: string; // this product's size within its group, e.g. 24"
+  specs?: [label: string, value: string][];
   stock: number;
   featured?: boolean;
   createdAt: string;

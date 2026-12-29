@@ -31,6 +31,7 @@ export function addToCart(productId: string, quantity = 1) {
   const items = readCart();
   const idx = items.findIndex((i) => i.productId === productId);
   const product = getProductById(productId);
+  if (product && product.price <= 0) return; // price on request: not sold online
   const maxQty = product?.stock ?? 99;
   if (idx === -1) {
     items.push({ productId, quantity: Math.min(quantity, maxQty) });

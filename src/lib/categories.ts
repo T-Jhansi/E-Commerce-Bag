@@ -27,6 +27,10 @@ export const CATEGORY_META: Record<ProductCategory, CategoryMeta> = {
       { slug: "laptop-commuter-packs", label: "Laptop & commuter packs" },
       { slug: "everyday-daypacks", label: "Everyday daypacks" },
       { slug: "water-resistant-series", label: "Water-resistant series" },
+      { slug: "rucksacks", label: "Rucksacks" },
+      { slug: "girls-backpacks", label: "Girls backpacks" },
+      { slug: "mini-backpacks", label: "Mini backpacks" },
+      { slug: "kids-bags", label: "Kids bags" },
     ],
   },
   Travel: {
@@ -37,7 +41,8 @@ export const CATEGORY_META: Record<ProductCategory, CategoryMeta> = {
     description: "Duffels and trolleys built for weekend trips, treks, and international gates.",
     image: "/products/travel.jpg",
     subcategories: [
-      { slug: "weekender-duffels", label: "Weekender duffels" },
+      { slug: "trolley-bags", label: "Trolley bags" },
+      { slug: "weekender-duffels", label: "Duffels & air bags" },
       { slug: "hard-shell-trolleys", label: "Hard-shell trolleys" },
       { slug: "expedition-luggage", label: "Expedition luggage" },
     ],
@@ -51,6 +56,7 @@ export const CATEGORY_META: Record<ProductCategory, CategoryMeta> = {
     image: "/products/laptop-bags.jpg",
     subcategories: [
       { slug: "messenger-bags", label: "Messenger bags" },
+      { slug: "briefcases", label: "Briefcases" },
       { slug: "slim-sleeves", label: "Slim sleeves" },
       { slug: "commuter-totes", label: "Commuter totes" },
     ],
@@ -58,11 +64,13 @@ export const CATEGORY_META: Record<ProductCategory, CategoryMeta> = {
   Totes: {
     id: "Totes",
     slug: "totes",
-    name: "Totes",
+    name: "Totes & Slings",
     highlight: "Everyday Essential",
     description: "Heavyweight canvas totes reinforced at every stress point for daily errands.",
     image: "/products/totes.jpg",
     subcategories: [
+      { slug: "vanity-bags", label: "Vanity bags" },
+      { slug: "sling-bags", label: "Sling bags" },
       { slug: "weekender-totes", label: "Weekender totes" },
       { slug: "market-totes", label: "Market totes" },
       { slug: "foldable-totes", label: "Foldable totes" },
@@ -78,6 +86,7 @@ export const CATEGORY_META: Record<ProductCategory, CategoryMeta> = {
     subcategories: [
       { slug: "luggage-tags", label: "Luggage tags" },
       { slug: "leather-goods", label: "Leather goods" },
+      { slug: "travel-essentials", label: "Travel essentials" },
     ],
   },
 };

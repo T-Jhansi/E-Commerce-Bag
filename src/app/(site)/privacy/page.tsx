@@ -48,12 +48,12 @@ export default function PrivacyPage() {
           <h2 className="font-display text-lg font-bold text-slate-950">5. Your rights</h2>
           <p>
             You may request a copy of the personal data we hold about you, or request its deletion, by writing
-            to care@northpole.example. We will respond within 30 days.
+            to info@northpoleluggages.com. We will respond within 30 days.
           </p>
         </section>
         <section>
           <h2 className="font-display text-lg font-bold text-slate-950">6. Contact</h2>
-          <p>Questions about this policy can be sent to care@northpole.example.</p>
+          <p>Questions about this policy can be sent to info@northpoleluggages.com.</p>
         </section>
       </div>
     </main>

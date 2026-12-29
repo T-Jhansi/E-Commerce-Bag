@@ -41,3 +41,6 @@ next-env.d.ts
 
 # design reference only, not part of the deployed app
 /north-pole-bags---premium-luggage,-backpacks-&-travel-gear/
+
+# generated video renders (hundreds of MB)
+/brag-output/

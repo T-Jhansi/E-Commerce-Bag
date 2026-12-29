@@ -70,7 +70,7 @@ export function MegaMenu({
           {featuredProduct && (
             <div className="col-span-5 flex items-center gap-5 rounded-xl border border-slate-100 bg-slate-50 p-5">
               <div className="relative h-44 w-40 shrink-0 overflow-hidden rounded-lg border border-slate-200 bg-white">
-                <Image src={featuredProduct.image} alt={featuredProduct.name} fill className="object-cover" />
+                {featuredProduct.image && <Image src={featuredProduct.image} alt={featuredProduct.name} fill className="object-cover" />}
               </div>
               <div className="flex-1">
                 <span className="mb-1 inline-block rounded border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-700">
@@ -79,7 +79,7 @@ export function MegaMenu({
                 <h5 className="mb-1 text-sm font-bold leading-snug text-slate-900">{featuredProduct.name}</h5>
                 <div className="mb-3 flex items-baseline gap-2">
                   <span className="text-base font-extrabold tabular-nums text-slate-900">
-                    {formatINR(featuredProduct.price)}
+                    {featuredProduct.price > 0 ? formatINR(featuredProduct.price) : "Price on request"}
                   </span>
                   {featuredProduct.compareAtPrice && (
                     <span className="text-xs tabular-nums text-slate-400 line-through">

@@ -7,6 +7,7 @@ import { useProducts } from "@/hooks/use-products";
 import { ProductCard } from "@/components/ProductCard";
 import { PRODUCT_CATEGORIES, ProductCategory } from "@/lib/types";
 import { CATEGORY_META, categoryBySlug } from "@/lib/categories";
+import { collapseRanges } from "@/lib/ranges";
 
 function ShopPageInner() {
   const { products, ready } = useProducts();
@@ -28,7 +29,7 @@ function ShopPageInner() {
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return products.filter((p) => {
+    return collapseRanges(products).filter((p) => {
       const matchesCategory = category === "All" || p.category === category;
       const matchesSubcategory = !subcategory || p.subcategory === subcategory;
       const matchesSearch = !q || p.name.toLowerCase().includes(q);

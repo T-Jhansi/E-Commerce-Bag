@@ -30,7 +30,7 @@ export function SiteHeader() {
     : undefined;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200/90 bg-white shadow-xs">
+    <header className="sticky top-0 z-40 border-b border-neutral-200 bg-white">
       <AnnouncementBar />
 
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -47,7 +47,7 @@ export function SiteHeader() {
 
           <Link href="/" className="flex shrink-0 items-center gap-2">
             <Image src="/north-pole-logo.png" alt="North Pole" width={44} height={44} className="h-9 w-9 object-contain sm:h-11 sm:w-11" />
-            <span className="font-display text-lg font-bold tracking-tight text-slate-950">North Pole</span>
+            <span className="text-lg font-extrabold tracking-tight text-black">North Pole</span>
           </Link>
 
           <nav className="hidden items-center gap-1 lg:flex xl:gap-2">
@@ -64,18 +64,20 @@ export function SiteHeader() {
                 >
                   <Link
                     href={`/shop?category=${cat.slug}`}
-                    className={`flex items-center gap-1 whitespace-nowrap rounded-md px-3 py-2 text-sm font-semibold transition-colors ${
-                      isOpen ? "bg-slate-100 text-slate-950" : "text-slate-700 hover:bg-slate-50 hover:text-slate-950"
-                    }`}
+                    className="group relative flex items-center whitespace-nowrap px-3 py-2 text-[13px] font-medium tracking-wide text-black"
                   >
                     <span>{cat.name}</span>
-                    <ChevronDown className={`h-3.5 w-3.5 transition-transform duration-150 ${isOpen ? "rotate-180 text-amber-500" : "text-slate-400"}`} />
+                    <span
+                      className={`absolute inset-x-3 -bottom-0.5 h-px origin-left bg-black transition-transform duration-200 ${
+                        isOpen ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"
+                      }`}
+                    />
                   </Link>
                 </div>
               );
             })}
-            <Link href="/shop" className="whitespace-nowrap rounded-md px-3 py-2 text-sm font-semibold text-amber-700 transition-colors hover:bg-amber-50 hover:text-amber-800">
-              All Products
+            <Link href="/shop" className="whitespace-nowrap px-3 py-2 text-[13px] font-semibold tracking-wide text-black underline-offset-4 hover:underline">
+              Shop All
             </Link>
             <div
               className="relative"

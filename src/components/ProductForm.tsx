@@ -48,8 +48,8 @@ export function ProductForm({
       setError("Please fill in the name, description, and colorway.");
       return;
     }
-    if (!Number.isFinite(price) || price <= 0) {
-      setError("Enter a valid price.");
+    if (!form.price.trim() || !Number.isFinite(price) || price < 0) {
+      setError("Enter a valid price (0 shows as price on request).");
       return;
     }
     if (!Number.isInteger(stock) || stock < 0) {
