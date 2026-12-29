@@ -3,7 +3,22 @@ import Link from "next/link";
 import { CATEGORY_LIST } from "@/lib/categories";
 
 export function CategoryShowcase() {
-  const spotlight = CATEGORY_LIST.slice(0, 3);
+  const spotlight = [
+    ...CATEGORY_LIST.slice(0, 3).map((cat) => ({
+      id: cat.id,
+      href: `/shop?category=${cat.slug}`,
+      image: cat.cardImage ?? cat.image,
+      name: cat.name,
+      highlight: cat.highlight,
+    })),
+    {
+      id: "sling-bags",
+      href: "/shop?category=totes&subcategory=sling-bags",
+      image: "/categories/sling-bag-brown.jpg",
+      name: "Sling Bags",
+      highlight: "Light & Quick",
+    },
+  ];
 
   return (
     <section className="bg-white py-14 sm:py-20">
@@ -13,18 +28,18 @@ export function CategoryShowcase() {
           <p className="mt-1 text-base text-neutral-500 sm:text-lg">Fresh picks for the season&apos;s travel plans.</p>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-4">
           {spotlight.map((cat) => (
             <Link
               key={cat.id}
-              href={`/shop?category=${cat.slug}`}
+              href={cat.href}
               className="group relative flex aspect-[4/5] flex-col justify-end overflow-hidden rounded-3xl bg-neutral-100"
             >
               <Image
                 src={cat.image}
                 alt={cat.name}
                 fill
-                sizes="(min-width: 768px) 33vw, 100vw"
+                sizes="(min-width: 1024px) 25vw, (min-width: 768px) 50vw, 100vw"
                 className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />

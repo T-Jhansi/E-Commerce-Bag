@@ -43,3 +43,38 @@ body {
     @apply w-full rounded-lg border border-[var(--border)] bg-[var(--canvas)] px-3 py-2 text-sm text-[var(--foreground)] placeholder:text-[var(--muted)] focus:border-leather focus:outline-none focus:ring-1 focus:ring-leather;
   }
 }
+
+/* ---- Hero showcase animations ---- */
+@keyframes hs-up { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
+@keyframes hs-product { from { opacity: 0; transform: translateX(60px) rotate(-8deg) scale(0.82); filter: blur(10px); } to { opacity: 1; transform: none; filter: blur(0); } }
+@keyframes hs-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -12px; } }
+@keyframes hs-glow { from { opacity: 0; transform: translate(-50%, -50%) scale(0.7); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
+@keyframes hs-bar { from { width: 0; } to { width: 100%; } }
+.hs-up { animation: hs-up 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@keyframes hs-wipe { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0 0 0 0); } }
+@keyframes hs-photo { from { opacity: 0; transform: translateX(70px) scale(1.03); } to { opacity: 1; transform: none; } }
+.hs-wipe { animation: hs-wipe 0.75s cubic-bezier(0.77, 0, 0.18, 1) both; }
+.hs-photo { animation: hs-photo 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.25s both; }
+.hs-product { animation: hs-product 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both, hs-float 5s ease-in-out 0.9s infinite; }
+.hs-glow { animation: hs-glow 1s ease-out both; }
+.hs-bar { animation-name: hs-bar; animation-timing-function: linear; animation-fill-mode: both; }
+@keyframes hs-zoom { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+.hs-zoom { animation: hs-zoom 2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .hs-zoom { animation: none; } .hs-up, .hs-product, .hs-glow, .hs-wipe, .hs-photo { animation: none; } .hs-bar { animation: none; width: 100%; } }
+
+/* ---- Header blended into the home hero ---- */
+header.hdr-blend.hdr-on-dark .hdr-logo,
+header.hdr-blend.hdr-on-dark nav > a,
+header.hdr-blend.hdr-on-dark nav > div > a,
+header.hdr-blend.hdr-on-dark nav > div > button,
+header.hdr-blend.hdr-on-dark .hdr-icon,
+header.hdr-blend.hdr-on-dark .hdr-icon svg { color: #fff; }
+header.hdr-blend.hdr-on-dark nav a span[class*="bg-black"] { background-color: #fff; }
+header.hdr-blend.hdr-on-dark .hdr-icon:hover,
+header.hdr-blend.hdr-on-dark nav > div > button:hover { background-color: rgba(255,255,255,0.15); }
+header.hdr-blend:not(.hdr-on-dark) .hdr-icon:hover { background-color: rgba(0,0,0,0.08); }
+header.hdr-blend:not(.hdr-on-dark) .hdr-icon,
+header.hdr-blend:not(.hdr-on-dark) .hdr-icon svg,
+header.hdr-blend:not(.hdr-on-dark) nav > div > button { color: #111; }
+header.hdr-blend:not(.hdr-on-dark) nav > div > button:hover { background-color: rgba(0,0,0,0.08); }
+header.hdr-blend:not(.hdr-on-dark) img[alt="North Pole"] { mix-blend-mode: multiply; }

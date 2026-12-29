@@ -12,6 +12,8 @@ export interface CategoryMeta {
   highlight: string;
   description: string;
   image: string;
+  /** Optional portrait artwork for the large "Trending right now" cards (falls back to `image`). */
+  cardImage?: string;
   subcategories: SubcategoryMeta[];
 }
 
@@ -23,6 +25,7 @@ export const CATEGORY_META: Record<ProductCategory, CategoryMeta> = {
     highlight: "Daily Carry",
     description: "Ergonomic air-mesh systems and tear-resistant ballistic fabrics for commutes and campus.",
     image: "/products/backpacks.jpg",
+    cardImage: "/categories/backpacks-red-yellow.jpg",
     subcategories: [
       { slug: "laptop-commuter-packs", label: "Laptop & commuter packs" },
       { slug: "everyday-daypacks", label: "Everyday daypacks" },
@@ -40,6 +43,7 @@ export const CATEGORY_META: Record<ProductCategory, CategoryMeta> = {
     highlight: "Go the Distance",
     description: "Duffels and trolleys built for weekend trips, treks, and international gates.",
     image: "/products/travel.jpg",
+    cardImage: "/categories/travel-luggage.jpg",
     subcategories: [
       { slug: "trolley-bags", label: "Trolley bags" },
       { slug: "weekender-duffels", label: "Duffels & air bags" },
@@ -54,6 +58,7 @@ export const CATEGORY_META: Record<ProductCategory, CategoryMeta> = {
     highlight: "Boardroom Grade",
     description: "Drop-safe laptop compartments in messenger and sleeve formats for work on the move.",
     image: "/products/laptop-bags.jpg",
+    cardImage: "/categories/laptop-bags-black.jpg",
     subcategories: [
       { slug: "messenger-bags", label: "Messenger bags" },
       { slug: "briefcases", label: "Briefcases" },
