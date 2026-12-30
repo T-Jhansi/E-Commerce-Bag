@@ -35,8 +35,23 @@ export function ProductForm({
     stock: initial?.stock?.toString() ?? "",
     featured: initial?.featured ?? false,
   });
+  const [specs, setSpecs] = useState<[string, string][]>(
+    initial?.specs && initial.specs.length ? initial.specs : [["", ""]]
+  );
   const [error, setError] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
+
+  function updateSpec(index: number, field: 0 | 1, value: string) {
+    setSpecs((s) => s.map((row, i) => (i === index ? ((field === 0 ? [value, row[1]] : [row[0], value]) as [string, string]) : row)));
+  }
+
+  function addSpec() {
+    setSpecs((s) => [...s, ["", ""]]);
+  }
+
+  function removeSpec(index: number) {
+    setSpecs((s) => s.filter((_, i) => i !== index));
+  }
 
   function update<K extends keyof typeof form>(key: K, value: (typeof form)[K]) {
     setForm((f) => ({ ...f, [key]: value }));
@@ -84,6 +99,9 @@ export function ProductForm({
       setError("Enter a valid stock count (0 or more).");
       return;
     }
+    const cleanSpecs = specs
+      .map(([label, value]) => [label.trim(), value.trim()] as [string, string])
+      .filter(([label, value]) => label && value);
     onSubmit({
       name: form.name.trim(),
       category: form.category as ProductCategory,
@@ -95,6 +113,7 @@ export function ProductForm({
       image: form.image.trim() || CATEGORY_DEFAULT_IMAGE[form.category as ProductCategory],
       stock,
       featured: form.featured,
+      specs: cleanSpecs.length ? cleanSpecs : undefined,
     });
   }
 
@@ -221,6 +240,42 @@ export function ProductForm({
           onChange={(e) => update("description", e.target.value)}
           placeholder="What makes this bag worth buying"
         />
+      </Field>
+
+      <Field label="Specifications (optional)">
+        <div className="space-y-2">
+          {specs.map(([label, value], i) => (
+            <div key={i} className="flex gap-2">
+              <input
+                className="input"
+                value={label}
+                onChange={(e) => updateSpec(i, 0, e.target.value)}
+                placeholder="Dimensions"
+              />
+              <input
+                className="input"
+                value={value}
+                onChange={(e) => updateSpec(i, 1, e.target.value)}
+                placeholder="51 × 35 × 16.5 cm"
+              />
+              <button
+                type="button"
+                onClick={() => removeSpec(i)}
+                className="shrink-0 rounded-lg border border-[var(--border)] px-3 text-sm text-[var(--muted)] hover:text-rose-600"
+                aria-label="Remove specification"
+              >
+                ✕
+              </button>
+            </div>
+          ))}
+          <button
+            type="button"
+            onClick={addSpec}
+            className="text-sm font-medium text-leather hover:text-leather-dark"
+          >
+            + Add specification
+          </button>
+        </div>
       </Field>
 
       <label className="flex items-center gap-2 text-sm">
