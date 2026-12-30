@@ -34,12 +34,18 @@ export function ProductForm({
     image: initial?.image ?? "",
     stock: initial?.stock?.toString() ?? "",
     featured: initial?.featured ?? false,
+    group: initial?.group ?? "",
+    size: initial?.size ?? "",
   });
   const [specs, setSpecs] = useState<[string, string][]>(
     initial?.specs && initial.specs.length ? initial.specs : [["", ""]]
   );
+  const initialExtraPhotos =
+    initial?.images && initial.images[0] === initial.image ? initial.images.slice(1) : [];
+  const [extraPhotos, setExtraPhotos] = useState<string[]>(initialExtraPhotos);
   const [error, setError] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
+  const [uploadingPhotoIndex, setUploadingPhotoIndex] = useState<number | null>(null);
 
   function updateSpec(index: number, field: 0 | 1, value: string) {
     setSpecs((s) => s.map((row, i) => (i === index ? ((field === 0 ? [value, row[1]] : [row[0], value]) as [string, string]) : row)));
@@ -51,6 +57,39 @@ export function ProductForm({
 
   function removeSpec(index: number) {
     setSpecs((s) => s.filter((_, i) => i !== index));
+  }
+
+  function addPhotoSlot() {
+    setExtraPhotos((p) => [...p, ""]);
+  }
+
+  function removePhoto(index: number) {
+    setExtraPhotos((p) => p.filter((_, i) => i !== index));
+  }
+
+  async function handlePhotoFileChange(index: number, e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    setUploadingPhotoIndex(index);
+    setError(null);
+    try {
+      const token = getAdminToken();
+      const body = new FormData();
+      body.append("file", file);
+      const res = await fetch("/api/upload", {
+        method: "POST",
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+        body,
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Upload failed");
+      setExtraPhotos((p) => p.map((url, i) => (i === index ? (data.url as string) : url)));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Upload failed");
+    } finally {
+      setUploadingPhotoIndex(null);
+    }
   }
 
   function update<K extends keyof typeof form>(key: K, value: (typeof form)[K]) {
@@ -102,6 +141,8 @@ export function ProductForm({
     const cleanSpecs = specs
       .map(([label, value]) => [label.trim(), value.trim()] as [string, string])
       .filter(([label, value]) => label && value);
+    const mainImage = form.image.trim() || CATEGORY_DEFAULT_IMAGE[form.category as ProductCategory];
+    const cleanExtraPhotos = extraPhotos.map((p) => p.trim()).filter(Boolean);
     onSubmit({
       name: form.name.trim(),
       category: form.category as ProductCategory,
@@ -110,7 +151,10 @@ export function ProductForm({
       compareAtPrice: form.compareAtPrice ? Number(form.compareAtPrice) : undefined,
       description: form.description.trim(),
       colorway: form.colorway.trim(),
-      image: form.image.trim() || CATEGORY_DEFAULT_IMAGE[form.category as ProductCategory],
+      image: mainImage,
+      images: cleanExtraPhotos.length ? [mainImage, ...cleanExtraPhotos] : undefined,
+      group: form.group.trim() || undefined,
+      size: form.size.trim() || undefined,
       stock,
       featured: form.featured,
       specs: cleanSpecs.length ? cleanSpecs : undefined,
@@ -168,6 +212,29 @@ export function ProductForm({
           placeholder="Charcoal"
         />
       </Field>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="Size group name (optional)">
+          <input
+            className="input"
+            value={form.group}
+            onChange={(e) => update("group", e.target.value)}
+            placeholder="Camber Trolley"
+          />
+        </Field>
+        <Field label="This size (optional)">
+          <input
+            className="input"
+            value={form.size}
+            onChange={(e) => update("size", e.target.value)}
+            placeholder={'24"'}
+          />
+        </Field>
+      </div>
+      <p className="-mt-3 text-xs text-[var(--muted)]">
+        Give products that come in multiple sizes the same group name (e.g. &ldquo;Camber Trolley&rdquo;) so
+        shoppers can switch between sizes on the product page. Leave both blank for a one-off product.
+      </p>
 
       <div className="grid gap-4 sm:grid-cols-3">
         <Field label="Price (₹)" required>
@@ -231,6 +298,61 @@ export function ProductForm({
           onChange={(e) => update("image", e.target.value)}
           placeholder={CATEGORY_DEFAULT_IMAGE[form.category as ProductCategory]}
         />
+      </Field>
+
+      <Field label="Additional photos (optional)">
+        <div className="space-y-2">
+          {extraPhotos.map((url, i) => (
+            <div key={i} className="flex items-center gap-2">
+              {url && (
+                <Image
+                  src={url}
+                  alt=""
+                  width={48}
+                  height={48}
+                  unoptimized
+                  className="h-12 w-12 flex-none rounded-lg border border-[var(--border)] object-cover"
+                />
+              )}
+              <div className="flex-1 space-y-1">
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/gif"
+                  onChange={(e) => handlePhotoFileChange(i, e)}
+                  disabled={uploadingPhotoIndex === i}
+                  className="block w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-leather file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-white hover:file:bg-leather-dark"
+                />
+                <input
+                  className="input"
+                  value={url}
+                  onChange={(e) =>
+                    setExtraPhotos((p) => p.map((v, idx) => (idx === i ? e.target.value : v)))
+                  }
+                  placeholder="https://..."
+                />
+              </div>
+              <button
+                type="button"
+                onClick={() => removePhoto(i)}
+                className="shrink-0 rounded-lg border border-[var(--border)] px-3 text-sm text-[var(--muted)] hover:text-rose-600"
+                aria-label="Remove photo"
+              >
+                ✕
+              </button>
+            </div>
+          ))}
+          {uploadingPhotoIndex !== null && <p className="text-sm text-[var(--muted)]">Uploading…</p>}
+          <button
+            type="button"
+            onClick={addPhotoSlot}
+            className="text-sm font-medium text-leather hover:text-leather-dark"
+          >
+            + Add photo
+          </button>
+        </div>
+        <p className="mt-2 text-xs text-[var(--muted)]">
+          These show as extra thumbnails under the main photo on the product page.
+        </p>
       </Field>
 
       <Field label="Description" required>
