@@ -14,6 +14,7 @@ const NAV = [
   { href: "/admin/clock-room", label: "Clock Room" },
   { href: "/admin/dealers", label: "Dealers" },
   { href: "/admin/enquiries", label: "Custom Bag Enquiries" },
+  { href: "/admin/newsletter", label: "Newsletter" },
 ];
 
 export function AdminShell({ children }: { children: React.ReactNode }) {

@@ -481,3 +481,29 @@ def create_enquiry(body: EnquiryIn):
 
 
 _register_admin_crud("enquiries", "enquiries", None)
+
+
+# ---------------------------------------------------------------- newsletter
+class NewsletterIn(BaseModel):
+    email: str
+
+
+@app.post("/api/newsletter", status_code=201)
+def subscribe_newsletter(body: NewsletterIn):
+    email = body.email.strip().lower()
+    if not re.match(r"^[^\s@]+@[^\s@]+\.[^\s@]+$", email):
+        raise HTTPException(422, "Enter a valid email address")
+    with db.session() as s:
+        for existing in db.list_docs(s, "newsletter"):
+            if existing["email"] == email:
+                return existing
+        sub = {
+            "id": db.next_id(s, "newsletter", "NL"),
+            "email": email,
+            "createdAt": now(),
+            "updatedAt": now(),
+        }
+        return db.save_doc(s, "newsletter", sub)
+
+
+_register_admin_crud("newsletter", "newsletter", None)

@@ -1,20 +1,30 @@
 "use client";
 
 import { useState } from "react";
+import { subscribeToNewsletter } from "@/lib/newsletter-store";
 
 export function FooterNewsletter() {
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
   const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       setError("Please enter a valid email address.");
       return;
     }
     setError("");
-    setSubscribed(true);
+    setSubmitting(true);
+    try {
+      await subscribeToNewsletter(email);
+      setSubscribed(true);
+    } catch {
+      setError("Could not subscribe right now. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -38,8 +48,12 @@ export function FooterNewsletter() {
               aria-label="Your email address"
               className="min-w-0 flex-1 bg-transparent text-sm text-black outline-none placeholder:text-neutral-400"
             />
-            <button type="submit" className="text-sm font-semibold text-neutral-500 hover:text-black">
-              Subscribe
+            <button
+              type="submit"
+              disabled={submitting}
+              className="text-sm font-semibold text-neutral-500 hover:text-black disabled:opacity-60"
+            >
+              {submitting ? "Subscribing…" : "Subscribe"}
             </button>
           </div>
           {error && <p className="mt-2 text-xs text-rose-600">{error}</p>}

@@ -207,7 +207,10 @@ export default function CheckoutPage() {
             <select
               className="input"
               value={form.paymentMethod}
-              onChange={(e) => update("paymentMethod", e.target.value as Order["paymentMethod"])}
+              onChange={(e) => {
+                update("paymentMethod", e.target.value as Order["paymentMethod"]);
+                setError(null);
+              }}
             >
               <option value="Razorpay">Pay online — Card / UPI / Netbanking</option>
               <option value="Cash on Delivery">Cash on Delivery</option>
