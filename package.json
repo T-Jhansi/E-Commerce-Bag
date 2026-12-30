@@ -9,6 +9,7 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "@vercel/blob": "^3.0.1",
     "lucide-react": "^1.81.0",
     "next": "14.2.35",
     "qrcode": "^1.5.4",

@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { NewProductInput, PRODUCT_CATEGORIES, Product, ProductCategory } from "@/lib/types";
 import { CATEGORY_META } from "@/lib/categories";
+import { getAdminToken } from "@/lib/api";
 
 const CATEGORY_DEFAULT_IMAGE: Record<ProductCategory, string> = {
   Backpacks: "/products/backpacks.jpg",
@@ -34,9 +36,35 @@ export function ProductForm({
     featured: initial?.featured ?? false,
   });
   const [error, setError] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
 
   function update<K extends keyof typeof form>(key: K, value: (typeof form)[K]) {
     setForm((f) => ({ ...f, [key]: value }));
+  }
+
+  async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    setUploading(true);
+    setError(null);
+    try {
+      const token = getAdminToken();
+      const body = new FormData();
+      body.append("file", file);
+      const res = await fetch("/api/upload", {
+        method: "POST",
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+        body,
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Upload failed");
+      update("image", data.url as string);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Upload failed");
+    } finally {
+      setUploading(false);
+    }
   }
 
   function handleSubmit(e: React.FormEvent) {
@@ -155,9 +183,31 @@ export function ProductForm({
         </Field>
       </div>
 
-      <Field label="Image URL (optional)">
+      <Field label="Product image">
+        <div className="flex items-center gap-4">
+          {form.image && (
+            <Image
+              src={form.image}
+              alt=""
+              width={64}
+              height={64}
+              unoptimized
+              className="h-16 w-16 flex-none rounded-lg border border-[var(--border)] object-cover"
+            />
+          )}
+          <div className="flex-1 space-y-2">
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/gif"
+              onChange={handleFileChange}
+              disabled={uploading}
+              className="block w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-leather file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-white hover:file:bg-leather-dark"
+            />
+            {uploading && <p className="text-sm text-[var(--muted)]">Uploading…</p>}
+          </div>
+        </div>
         <input
-          className="input"
+          className="input mt-2"
           value={form.image}
           onChange={(e) => update("image", e.target.value)}
           placeholder={CATEGORY_DEFAULT_IMAGE[form.category as ProductCategory]}

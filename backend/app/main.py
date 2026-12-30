@@ -67,6 +67,11 @@ def admin_login(body: Login):
     return {"token": make_token(body.username)}
 
 
+@app.get("/api/admin/verify")
+def admin_verify(user: str = Depends(require_admin)):
+    return {"user": user}
+
+
 # ------------------------------------------------------------------- helpers
 def _status_update(collection: str, id_: str, statuses: list[str], payload: dict, author: str):
     status = payload.get("status")
